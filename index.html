@@ -35,19 +35,22 @@
             <a href="#contact" class="reserve-button">Reserve a Table</a>
 
             <input type="checkbox" id="mobile-menu-toggle" class="mobile-menu-toggle">
-            <label for="mobile-menu-toggle" class="hamburger-button" aria-label="Open navigation menu">
+            <label for="mobile-menu-toggle" class="hamburger-button" aria-label="Open navigation menu" aria-controls="mobile-menu" aria-expanded="false" role="button" tabindex="0">
                 <span></span>
                 <span></span>
                 <span></span>
             </label>
 
-            <div class="mobile-menu">
+            <label for="mobile-menu-toggle" class="mobile-menu-backdrop" aria-hidden="true"></label>
+
+            <div class="mobile-menu" id="mobile-menu">
                 <a href="#home">Home</a>
                 <a href="#features">About</a>
                 <a href="#menu">Menu</a>
                 <a href="#contact">Reservations</a>
                 <a href="#story">Private Events</a>
                 <a href="#contact">Contact</a>
+                <a href="#contact" class="mobile-menu-cta">Reserve a Table</a>
             </div>
         </nav>
 
@@ -382,5 +385,65 @@
             </div>
         </div>
     </footer>
+    <script>
+        const mobileMenuToggle = document.querySelector(".mobile-menu-toggle");
+        const hamburgerButton = document.querySelector(".hamburger-button");
+        const mobileMenuLinks = document.querySelectorAll(".mobile-menu a");
+        let scrollPosition = 0;
+
+        if (mobileMenuToggle && hamburgerButton) {
+            const closeMobileMenu = () => {
+                mobileMenuToggle.checked = false;
+                document.documentElement.classList.remove("mobile-nav-open");
+                document.body.classList.remove("mobile-nav-open");
+                document.body.style.top = "";
+                window.scrollTo(0, scrollPosition);
+                hamburgerButton.setAttribute("aria-expanded", "false");
+            };
+
+            const syncMobileMenu = () => {
+                const isOpen = mobileMenuToggle.checked;
+
+                if (isOpen) {
+                    scrollPosition = window.scrollY;
+                    document.body.style.top = `-${scrollPosition}px`;
+                    document.documentElement.classList.add("mobile-nav-open");
+                    document.body.classList.add("mobile-nav-open");
+                } else {
+                    closeMobileMenu();
+                    return;
+                }
+
+                hamburgerButton.setAttribute("aria-expanded", String(isOpen));
+            };
+
+            mobileMenuToggle.addEventListener("change", syncMobileMenu);
+
+            hamburgerButton.addEventListener("keydown", (event) => {
+                if (event.key === "Enter" || event.key === " ") {
+                    event.preventDefault();
+                    mobileMenuToggle.checked = !mobileMenuToggle.checked;
+                    syncMobileMenu();
+                }
+            });
+
+            mobileMenuLinks.forEach((link) => {
+                link.addEventListener("click", closeMobileMenu);
+            });
+
+            document.addEventListener("keydown", (event) => {
+                if (event.key === "Escape" && mobileMenuToggle.checked) {
+                    closeMobileMenu();
+                    hamburgerButton.focus();
+                }
+            });
+
+            window.addEventListener("resize", () => {
+                if (window.innerWidth > 768 && mobileMenuToggle.checked) {
+                    closeMobileMenu();
+                }
+            });
+        }
+    </script>
 </body>
 </html>
